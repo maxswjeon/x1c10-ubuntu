@@ -1,0 +1,41 @@
+[Unit]
+Description=Infrared camera for Gaze (/dev/video42)
+Before=gazed.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+# "+": loading modules is not allowed for the service itself.
+ExecStartPre=+/usr/sbin/modprobe -a i2c-dev
+ExecStartPre=+/usr/sbin/modprobe v4l2loopback devices=0
+ExecStart=/usr/local/libexec/x1-ir-bridge/ir-bridge
+ExecStopPost=-/usr/local/libexec/x1-ir-bridge/ir-bridge --clean
+Restart=on-failure
+RestartSec=2
+# Gaze trusts the file in here. systemd deletes it when the service stops.
+RuntimeDirectory=x1-ir-bridge
+RuntimeDirectoryMode=0755
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+# The virtual IR camera is for root only (Gaze). Without this, the desktop user could
+# write to it and show Gaze a recording. 70-uaccess.rules adds the tag, 73 acts on it.
+SUBSYSTEM=="video4linux", ATTR{name}=="X1 IR Camera", TAG-="uaccess"

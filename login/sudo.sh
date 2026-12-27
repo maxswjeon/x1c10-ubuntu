@@ -39,7 +39,9 @@ if [ "${1:-}" = --as-root ]; then
     case "$mode" in
         fingerprint) add=("$FINGER_LINE") hint="Touch the fingerprint reader." ;;
         face)        add=("$FACE_LINE") hint="Look at the camera and press Enter, or touch the fingerprint reader."
-                     install -D -o root -g root -m 0755 "${0%/*}/face-or-finger.py" "$HELPER" ;;
+                     install -D -o root -g root -m 0755 "${0%/*}/face-or-finger.py" "$HELPER"
+                     [ -e "${HELPER%/*}/face-check" ] ||
+                         install -o root -g root -m 0755 "${0%/*}/ir-face/face-check" "${HELPER%/*}/face-check" ;;
         undo)        add=() ;;
         *)           die "Unknown mode: $mode" ;;
     esac

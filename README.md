@@ -42,8 +42,10 @@ most print their options when started without any.
 | `sudo.sh` | Fingerprint for `sudo`, or face and fingerprint at the same time |
 | `ir-camera-driver.sh` | Installs the driver for the infrared camera from the `ir-camera` submodule |
 | `ir-face.sh` | Face login for the lock screen and the password window |
+| `gaze-ir.sh` | Lets [Gaze](https://github.com/GunduLabs/gaze) check the face instead, with the same infrared camera |
 
-Start with the fingerprint, then `ir-camera-driver.sh`, then `ir-face.sh setup`.
+Start with the fingerprint, then `ir-camera-driver.sh`, then `ir-face.sh setup`. `gaze-ir.sh` is
+optional and comes last.
 
 A face match alone never approves `sudo` or the password window: it also needs Enter, because a
 camera sees you even when you didn't mean to approve anything. The face counts only for `sudo`
@@ -59,6 +61,15 @@ programs can't use it. Face matching here is a convenience, **not as strong as W
 | `desktop/trackpad-scroll-speed.sh` | Two-finger scroll speed, with [Wayland Scroll Factor](https://github.com/daniel-g-carrasco/wayland-scroll-factor) |
 | `desktop/dash-to-panel-icon-padding.sh` | Icon padding in Dash to Panel |
 | `vm/win11-memory.py` | Grows and shrinks a libvirt VM named `win11` with the memory Windows needs. `win11-memory.service` runs it as a user service |
+
+## Gaze with the IR camera
+Gaze opens only ready-made cameras, not a raw IPU6 sensor with a separate light. `login/gaze-ir/ir-bridge.py`
+shows it the sensor as a virtual camera (`v4l2loopback`), as [Gaze's docs](https://gaze.gundulabs.com/main/guide/configuration.html)
+describe for such sensors. The sensor and the light are on only while Gaze looks, only root can use
+the virtual camera, and stored pictures are overwritten after every use.
+
+On this Gen 10, 25 of 30 tests passed, in about 2 seconds. Four failures were a face too close to the
+edge of the picture, one was sitting too still. **Not tested: whether it rejects a printed photo.**
 
 ## IR camera on the Gen 10
 The driver in `ir-camera/` is [eunwoo1104/x1c11-ir-camera](https://github.com/eunwoo1104/x1c11-ir-camera),

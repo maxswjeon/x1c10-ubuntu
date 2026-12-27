@@ -1,0 +1,4 @@
+#!/bin/sh
+# Exit 0 = the face of $PAM_USER is in front of the camera. Asks the face service of the
+# ir-camera project. gaze-ir.sh can put Gaze here instead.
+exec /usr/local/bin/x1c11-face

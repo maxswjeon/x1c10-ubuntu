@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 = the face of $PAM_USER is in front of the camera. Asks Gaze, which also checks
+# that the face is alive. Installed by gaze-ir.sh use.
+! grep -qs closed /proc/acpi/button/lid/*/state || exit 1
+exec /usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C /usr/bin/gaze test --silent --user "$PAM_USER"

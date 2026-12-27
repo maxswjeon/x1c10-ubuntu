@@ -1,0 +1,9 @@
+#!/bin/sh
+# Called by PAM. Made by login/ir-face.sh. Exit 0 = the face matched.
+if [ "$PAM_SERVICE" = gdm-password ]; then
+    # Lock screen: look for the face in the background and go straight on to the
+    # password, so nothing waits. A new prompt starts the 30 seconds again.
+    systemctl --no-block restart "x1c11-face-unlock@$(id -u "$PAM_USER").service"
+    exit 1
+fi
+exec /usr/local/libexec/x1c11-ir/face-check

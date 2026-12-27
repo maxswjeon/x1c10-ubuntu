@@ -17,6 +17,7 @@ HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 SRC="${HERE%/*}/ir-camera"
 HELPER=/usr/local/libexec/x1c11-ir/face-pam
 UNLOCK=/usr/local/libexec/x1c11-ir/face-unlock
+CHECK=/usr/local/libexec/x1c11-ir/face-check
 UNIT=/etc/systemd/system/x1c11-face-unlock@.service
 CONF=/etc/x1c11-ir.conf
 GDM=/etc/pam.d/gdm-password
@@ -73,67 +74,12 @@ face_off() {
 }
 
 install_helpers() {
-    cat >"$tmp/face-pam" <<'FILE'
-#!/bin/sh
-# Called by PAM. Made by login/ir-face.sh. Exit 0 = the face matched.
-if [ "$PAM_SERVICE" = gdm-password ]; then
-    # Lock screen: look for the face in the background and go straight on to the
-    # password, so nothing waits. A new prompt starts the 30 seconds again.
-    systemctl --no-block restart "x1c11-face-unlock@$(id -u "$PAM_USER").service"
-    exit 1
-fi
-exec /usr/local/bin/x1c11-face
-FILE
-    cat >"$tmp/face-unlock" <<'FILE'
-#!/bin/sh
-# Started by face-pam. Made by login/ir-face.sh. $1 = user id.
-# Looks for the user's face for 30 seconds and unlocks the user's locked session.
-# Does nothing at the first login: there is no session yet, and the password is
-# needed there to open the GNOME keyring.
-user=$(id -nu "$1") || exit 1
-prop() { loginctl show-session "$1" -p "$2" --value 2>/dev/null; }
-
-session=
-for s in $(loginctl show-user "$1" -p Sessions --value 2>/dev/null); do
-    case "$(prop "$s" Type)" in
-        wayland|x11) [ "$(prop "$s" Active)" != yes ] || session=$s ;;
-    esac
-done
-[ -n "$session" ] || exit 0
-
-end=$(($(date +%s) + 30))
-while [ "$(date +%s)" -lt "$end" ]; do
-    [ "$(prop "$session" LockedHint)" = yes ] || exit 0      # unlocked another way
-    ! grep -qs closed /proc/acpi/button/lid/*/state || exit 0
-    started=$(date +%s)
-    if PAM_TYPE=auth PAM_USER="$user" PAM_SERVICE=lock-screen /usr/local/bin/x1c11-face; then
-        [ "$(prop "$session" LockedHint)" != yes ] || loginctl unlock-session "$session"
-        exit 0
-    fi
-    # A quick "no" means the camera was busy or not ready. Don't hammer it.
-    [ $(($(date +%s) - started)) -ge 1 ] || sleep 1
-done
-FILE
-    cat >"$tmp/unit" <<FILE
-# Made by login/ir-face.sh
-[Unit]
-Description=Look for the face of user %i and unlock the screen
-StartLimitIntervalSec=0
-
-[Service]
-Type=exec
-ExecStart=$UNLOCK %i
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-PrivateTmp=yes
-PrivateNetwork=yes
-RestrictAddressFamilies=AF_UNIX
-FILE
-    sudo install -o root -g root -m 0755 "$tmp/face-unlock" "$UNLOCK"
-    sudo install -o root -g root -m 0644 "$tmp/unit" "$UNIT"
+    # face-check decides who looks at the face. Kept if gaze-ir.sh has switched it to Gaze.
+    [ -e "$CHECK" ] || sudo install -D -o root -g root -m 0755 "$HERE/ir-face/face-check" "$CHECK"
+    sudo install -o root -g root -m 0755 "$HERE/ir-face/face-unlock" "$UNLOCK"
+    sudo install -o root -g root -m 0644 "$HERE/ir-face/x1c11-face-unlock@.service" "$UNIT"
     sudo systemctl daemon-reload
-    sudo install -o root -g root -m 0755 "$tmp/face-pam" "$HELPER"
+    sudo install -o root -g root -m 0755 "$HERE/ir-face/face-pam" "$HELPER"
 }
 
 tune() { # Only changes values that are still the defaults.

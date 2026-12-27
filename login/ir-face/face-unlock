@@ -1,0 +1,28 @@
+#!/bin/sh
+# Started by face-pam. Made by login/ir-face.sh. $1 = user id.
+# Looks for the user's face for 30 seconds and unlocks the user's locked session.
+# Does nothing at the first login: there is no session yet, and the password is
+# needed there to open the GNOME keyring.
+user=$(id -nu "$1") || exit 1
+prop() { loginctl show-session "$1" -p "$2" --value 2>/dev/null; }
+
+session=
+for s in $(loginctl show-user "$1" -p Sessions --value 2>/dev/null); do
+    case "$(prop "$s" Type)" in
+        wayland|x11) [ "$(prop "$s" Active)" != yes ] || session=$s ;;
+    esac
+done
+[ -n "$session" ] || exit 0
+
+end=$(($(date +%s) + 30))
+while [ "$(date +%s)" -lt "$end" ]; do
+    [ "$(prop "$session" LockedHint)" = yes ] || exit 0      # unlocked another way
+    ! grep -qs closed /proc/acpi/button/lid/*/state || exit 0
+    started=$(date +%s)
+    if PAM_TYPE=auth PAM_USER="$user" PAM_SERVICE=lock-screen /usr/local/libexec/x1c11-ir/face-check; then
+        [ "$(prop "$session" LockedHint)" != yes ] || loginctl unlock-session "$session"
+        exit 0
+    fi
+    # A quick "no" means the camera was busy or not ready. Don't hammer it.
+    [ $(($(date +%s) - started)) -ge 1 ] || sleep 1
+done
