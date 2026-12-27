@@ -1,0 +1,43 @@
+net: wwan: t7xx: add the GNSS port
+
+The GNSS receiver of the MediaTek T700 (Fibocom FM350-GL) is part of the
+modem's application processor and has its own port. Linux 7.0 can talk to
+that processor, but does not offer this port.
+
+Channel numbers and queue are from "net: wwan: t7xx: Add AP CLDMA and GNSS
+port" (Haijun Liu, Moises Veleta, netdev, June 2022), of which only the CLDMA
+part was merged. That patch used an AT port. This one uses the NMEA port type
+of Linux 7.0, which appears as /dev/gnss0 and is ignored by ModemManager.
+
+--- a/t7xx_port.h
++++ b/t7xx_port.h
+@@ -42,6 +42,8 @@
+ 	/* to AP */
+ 	PORT_CH_AP_CONTROL_RX = 0x1000,
+ 	PORT_CH_AP_CONTROL_TX = 0x1001,
++	PORT_CH_AP_GNSS_RX = 0x1004,
++	PORT_CH_AP_GNSS_TX = 0x1005,
+ 	PORT_CH_AP_ADB_RX = 0x100a,
+ 	PORT_CH_AP_ADB_TX = 0x100b,
+ 
+--- a/t7xx_port_proxy.c
++++ b/t7xx_port_proxy.c
+@@ -102,6 +102,18 @@
+ 		.ops = &ctl_port_ops,
+ 		.name = "t7xx_ap_ctrl",
+ 	}, {
++		/* Takes MTK GNSS AT commands and reports NMEA. Exposed as a GNSS
++		 * device, so that it is not mistaken for the modem's AT port.
++		 */
++		.tx_ch = PORT_CH_AP_GNSS_TX,
++		.rx_ch = PORT_CH_AP_GNSS_RX,
++		.txq_index = Q_IDX_CTRL,
++		.rxq_index = Q_IDX_CTRL,
++		.path_id = CLDMA_ID_AP,
++		.ops = &wwan_sub_port_ops,
++		.name = "t7xx_ap_gnss",
++		.port_type = WWAN_PORT_NMEA,
++	}, {
+ 		.tx_ch = PORT_CH_AP_ADB_TX,
+ 		.rx_ch = PORT_CH_AP_ADB_RX,
+ 		.txq_index = Q_IDX_ADB,

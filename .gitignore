@@ -1,0 +1,16 @@
+# Readings and backups from your own laptop
+*.log
+*.img
+captures/
+
+__pycache__/
+*.pyc
+
+# Kernel module build output
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order

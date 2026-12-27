@@ -1,0 +1,12 @@
+[Unit]
+Description=Grow and shrink the win11 VM's memory on demand
+
+[Service]
+# Change the path if this repository is somewhere else.
+ExecStart=/usr/bin/python3 %h/workdir/x1c10-ubuntu/vm/win11-memory.py
+Restart=on-failure
+RestartSec=10
+Nice=5
+
+[Install]
+WantedBy=default.target

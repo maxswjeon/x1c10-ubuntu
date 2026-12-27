@@ -1,0 +1,6 @@
+{
+  "uuid": "face-confirm@local",
+  "name": "Face Confirm",
+  "description": "Lets Enter confirm a recognized face in the system password window. Part of login/ir-face.sh.",
+  "shell-version": ["50"]
+}

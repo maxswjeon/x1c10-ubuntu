@@ -1,0 +1,3 @@
+[submodule "ir-camera"]
+	path = ir-camera
+	url = https://github.com/maxswjeon/x1c11-ir-camera
