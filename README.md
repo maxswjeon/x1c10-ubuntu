@@ -34,6 +34,7 @@ most print their options when started without any.
 |---|---|
 | `unlock.sh` | Makes the FCC unlock reliable. ModemManager's own script uses the AT port, which ModemManager reads at the same time, so the answer can get lost and 5G stays off. This one asks over MBIM |
 | `no-wake.sh` | Stops the modem from waking the sleeping laptop |
+| `after-sleep.sh` | Brings the modem back when it restarted itself during sleep and ModemManager lost it |
 | `gps.sh` | **Experiment, GPS not confirmed yet.** Adds the missing GNSS port to the `mtk_t7xx` driver, see [modem/gps](modem/gps/README.md) |
 
 ### Login (`login/`)
