@@ -1,0 +1,7 @@
+{
+  "uuid": "taskbar-tray@local",
+  "name": "Taskbar Tray",
+  "description": "Puts tray icons you did not pick behind an arrow, and shows the clock in two lines, like Windows. Works with Dash to Panel.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.taskbar-tray"
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+# New KakaoTalk for Windows (Qt6), in its own Wine folder.
+export WINEPREFIX="$HOME/.local/share/wineprefixes/kakaotalk"
+export WINEDLLOVERRIDES="mscoree,mshtml="
+export WINEDEBUG="${WINEDEBUG:--all}"
+export XMODIFIERS="@im=ibus"
+# With Direct3D under Wine 10 the window does not redraw, so typing stays invisible.
+export QSG_RHI_BACKEND=opengl
+# Fixed X11 driver (Hangul composition, tray icon). It only fits the Wine version it was
+# built for. With any other version Wine uses its own driver.
+driver="$HOME/.local/lib/kakaotalk-wine"
+if [ -s "$driver/libwine-version" ] &&
+   [ "$(cat "$driver/libwine-version")" = "$(dpkg-query -W -f='${Version}' libwine 2>/dev/null)" ]; then
+    export WINEDLLPATH="$driver"
+fi
+exec wine "C:\\users\\$USER\\AppData\\Local\\Programs\\Kakao\\KakaoTalk\\bin\\KakaoTalkUI.exe" "$@"

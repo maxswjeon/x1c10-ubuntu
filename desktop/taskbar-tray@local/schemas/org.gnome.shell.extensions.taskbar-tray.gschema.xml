@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.taskbar-tray" path="/org/gnome/shell/extensions/taskbar-tray/">
+    <key name="pinned" type="as">
+      <!-- KakaoTalk runs in Wine, where every tray icon is called explorer.exe -->
+      <default>['explorer.exe', 'Slack']</default>
+      <summary>Tray icons that stay in the taskbar, from left to right</summary>
+    </key>
+  </schema>
+</schemalist>

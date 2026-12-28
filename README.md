@@ -5,7 +5,7 @@ encryption, 5G modem, fingerprint and face login, sensors, and a few desktop fix
 
 > **Made for one laptop.** The scripts change disk encryption, login and kernel modules. They
 > check what they can and most have an `undo`, but read a script before you run it, and have a
-> backup. No warranty. Not affiliated with Lenovo, Canonical, Fibocom or 1Password.
+> backup. No warranty. Not affiliated with Lenovo, Canonical, Fibocom, 1Password or Kakao.
 
 > **AI-assisted:** written with [Claude Code](https://claude.com/claude-code).
 
@@ -61,8 +61,10 @@ programs can't use it. Face matching here is a convenience, **not as strong as W
 |---|---|
 | `sensors/sensor-check.sh` | Reads the accelerometers, hinge angle and vision chip, and tests GPS |
 | `desktop/korean-input-and-wine.sh` | Korean input (ibus-hangul) and Wine |
+| [`desktop/kakaotalk/`](desktop/kakaotalk/README.md) | KakaoTalk for Windows with Wine: Hangul input, colour emoji and the tray icon work |
 | `desktop/trackpad-scroll-speed.sh` | Two-finger scroll speed, with [Wayland Scroll Factor](https://github.com/daniel-g-carrasco/wayland-scroll-factor) |
 | `desktop/dash-to-panel-icon-padding.sh` | Icon padding in Dash to Panel |
+| `desktop/taskbar-tray.sh` | Windows-like right end of the taskbar in Dash to Panel: tray icons behind an arrow, and a two-line clock |
 | `vm/win11-memory.py` | Grows and shrinks a libvirt VM named `win11` with the memory Windows needs. `win11-memory.service` runs it as a user service |
 
 ## Gaze with the IR camera
@@ -84,4 +86,6 @@ Ubuntu's own camera modules, so the normal camera works and the IR camera doesn'
 ## License
 MIT, see [LICENSE](LICENSE), except:
 - `modem/gps/`: GPL-2.0-only, see [modem/gps](modem/gps/README.md)
+- `desktop/kakaotalk/winex11-hangul-tray.patch`: LGPL-2.1-or-later, like Wine, see
+  [COPYING.LIB](desktop/kakaotalk/COPYING.LIB)
 - `ir-camera/`: a separate project with its own licenses

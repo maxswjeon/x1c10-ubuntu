@@ -1,0 +1,54 @@
+Windows Registry Editor Version 5.00
+
+; Settings for KakaoTalk's own Wine folder. install.sh converts this file to UTF-16 and loads it.
+
+; Korean Windows
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Nls\Language]
+"Default"="0412"
+"InstallLanguage"="0412"
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Nls\CodePage]
+"ACP"="949"
+"OEMCP"="949"
+
+[HKEY_CURRENT_USER\Control Panel\Desktop]
+"PreferredUILanguages"=hex(7):6b,00,6f,00,2d,00,4b,00,52,00,00,00,00,00
+; 192 = twice the normal size
+"LogPixels"=dword:000000c0
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts]
+"LogPixels"=dword:000000c0
+
+[HKEY_CURRENT_CONFIG\Software\Fonts]
+"LogPixels"=dword:000000c0
+
+; Korean Windows fonts that are not installed here
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes]
+"MS Shell Dlg"="Noto Sans CJK KR"
+"MS Shell Dlg 2"="Noto Sans CJK KR"
+"Gulim"="Noto Sans CJK KR"
+"GulimChe"="Noto Sans CJK KR"
+"Dotum"="Noto Sans CJK KR"
+"DotumChe"="Noto Sans CJK KR"
+"Batang"="Noto Sans CJK KR"
+"BatangChe"="Noto Sans CJK KR"
+"Malgun Gothic"="Noto Sans CJK KR"
+"굴림"="Noto Sans CJK KR"
+"굴림체"="Noto Sans CJK KR"
+"돋움"="Noto Sans CJK KR"
+"돋움체"="Noto Sans CJK KR"
+"바탕"="Noto Sans CJK KR"
+"바탕체"="Noto Sans CJK KR"
+"맑은 고딕"="Noto Sans CJK KR"
+
+; Colour emoji. Wine's DirectWrite only sees fonts that are listed here.
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts]
+"Twemoji Mozilla (TrueType)"="Twemoji.Mozilla.ttf"
+
+; The fixed X11 driver first, Wine's own one when it is not available
+[HKEY_CURRENT_USER\Software\Wine\Drivers]
+"Graphics"="x11hangul,x11"
+
+; Only for Wine's own driver: without this it loses Hangul syllables
+[HKEY_CURRENT_USER\Software\Wine\X11 Driver]
+"InputStyle"="overthespot"

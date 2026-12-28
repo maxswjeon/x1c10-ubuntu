@@ -1,0 +1,39 @@
+.two-line-clock {
+    font-size: 12px;
+    font-weight: normal;
+    font-feature-settings: "tnum";
+    text-align: right;
+}
+
+/* Dark in light mode too: many tray icons are white, drawn for the dark taskbar. */
+.tray-overflow-menu,
+.tray-overflow-menu .popup-menu-item,
+.tray-overflow-menu .popup-sub-menu {
+    background-color: #242424;
+    color: #f2f2f2;
+}
+
+.tray-overflow-menu .popup-menu-item:hover,
+.tray-overflow-menu .popup-menu-item:focus {
+    background-color: #3a3a3a;
+}
+
+.tray-overflow-grid {
+    padding: 6px;
+}
+
+.tray-overflow-cell {
+    min-width: 40px;
+    height: 40px;
+}
+
+.tray-overflow-cell .panel-button {
+    border-radius: 8px;
+    transition-duration: 150ms;
+}
+
+.tray-overflow-cell .panel-button:hover,
+.tray-overflow-cell .panel-button:focus,
+.tray-overflow-cell .panel-button:active {
+    background-color: rgba(128, 128, 128, 0.25);
+}
