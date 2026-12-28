@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-# Called by PAM for sudo (sudo.sh) and for the system password window
-# that 1Password uses, polkit (ir-face.sh window).
+# Called by PAM for sudo (sudo.sh), for the system password window that 1Password
+# uses, polkit (ir-face.sh window), and for the login screen (login-screen.sh).
 # Waits for the face and the fingerprint at the same time; the first match wins.
 # Exit 0 = matched. Any other exit: PAM goes on and asks for the password.
 #
@@ -10,6 +10,9 @@
 # The face is used only for sudo typed in a terminal window and for the password
 # window that GNOME itself shows, so programs in the background (AI agents, for
 # example) can't use it.
+#
+# At the login screen you have just picked your name, so a face needs no Enter there.
+# At the lock screen this does nothing: face-unlock looks for the face there.
 #
 # In the password window PAM calls this twice. The first call waits for the face
 # or a finger. After a face match, PAM shows the password field, and the second
@@ -27,6 +30,7 @@ import time
 
 LIMIT = 30          # seconds for both together
 LIMIT_WINDOW = 10   # the same in the password window, which has no key to skip
+LIMIT_LOGIN = 600   # the same at the login screen: only the finger after LIMIT seconds
 CONFIRM = 15        # seconds to press Enter after the face matched
 FINGER_TRIES = 3    # wrong fingers before only the face is left
 CONFIRM_TEXT = "Face recognized. Press Enter to confirm."   # the GNOME extension looks for this
@@ -88,7 +92,7 @@ def start(args, **env):
                             stderr=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", **env})
 
 
-def wait_for_match(user, use_face, tty, say, parent, limit):
+def wait_for_match(user, use_face, tty, say, parent, limit, face_limit=None):
     """"face", "finger", or why not. With a tty, a face also needs Enter there."""
     face_env = {"PAM_TYPE": "auth", "PAM_USER": user, "PAM_SERVICE": os.environ["PAM_SERVICE"]}
     face = finger = None
@@ -96,8 +100,10 @@ def wait_for_match(user, use_face, tty, say, parent, limit):
     misses = 0
     recognized = False              # the face matched, Enter is still missing
     end = time.monotonic() + limit
+    face_end = time.monotonic() + (face_limit or limit)
     try:
         while (now := time.monotonic()) < end and os.getppid() == parent:
+            use_face = use_face and (now < face_end or recognized or face is not None)
             if face is None and use_face and not recognized and now >= face_at:
                 face, face_at = start([FACE], **face_env), now + 1
             if finger is None and misses < FINGER_TRIES and now >= finger_at:
@@ -227,6 +233,29 @@ def confirm(user, parent):
     return 0
 
 
+def has_desktop(user):
+    """True if the user is logged in to a desktop, so GDM is only unlocking the screen."""
+    def show(*args):
+        return subprocess.run(["/usr/bin/loginctl", *args], capture_output=True, text=True).stdout
+
+    sessions = show("show-user", user, "-p", "Sessions", "--value").split()
+    for s in sessions:
+        about = dict(line.split("=", 1) for line in show("show-session", s).splitlines() if "=" in line)
+        if about.get("Type") in ("wayland", "x11") and about.get("State") != "closing":
+            return True
+    return False
+
+
+def login(user, parent):
+    if has_desktop(user):
+        return 1
+    # The login screen shows its own hint whenever a line comes from here.
+    print("Look at the camera or touch the fingerprint reader.", flush=True)
+    result = wait_for_match(user, True, None, lambda text: print(text, flush=True), parent, LIMIT_LOGIN, LIMIT)
+    log(f"login for {user}: {result}")
+    return 0 if result in ("face", "finger") else 1
+
+
 def main():
     user, service = os.environ.get("PAM_USER", ""), os.environ.get("PAM_SERVICE", "")
     if os.environ.get("PAM_TYPE") != "auth" or not re.fullmatch(r"[a-z_][a-z0-9_-]*", user):
@@ -238,6 +267,8 @@ def main():
         return sudo(user, parent)
     if service == "polkit-1":
         return confirm(user, parent) if "--confirm" in sys.argv else window(user, parent)
+    if service == "gdm-fingerprint":
+        return login(user, parent)
     return 1
 
 

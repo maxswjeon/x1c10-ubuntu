@@ -1,0 +1,18 @@
+#!/bin/sh
+# Called by PAM after a face or a finger opened the login screen. Made by login-screen.sh.
+# A face or a finger is not a password, but the GNOME keyring needs one. This takes the
+# login password, which only this laptop's TPM chip can decrypt, and hands it to
+# pam_systemd_loadkey for a few seconds.
+[ "$PAM_TYPE" = auth ] && [ "$(id -u)" = 0 ] || exit 1
+file=/var/lib/login-screen/$(id -u "$PAM_USER").cred
+[ -f "$file" ] || exit 1
+
+# Only for a new login. When the lock screen opens, the keyring is open already.
+for s in $(loginctl show-user "$PAM_USER" -p Sessions --value 2>/dev/null); do
+    case "$(loginctl show-session "$s" -p Type --value 2>/dev/null)" in wayland|x11)
+        [ "$(loginctl show-session "$s" -p State --value 2>/dev/null)" = closing ] || exit 1 ;;
+    esac
+done
+
+key=$(systemd-creds decrypt --name=login-screen "$file" - | keyctl padd user login-screen @s) || exit 1
+keyctl timeout "$key" 10

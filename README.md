@@ -44,6 +44,7 @@ most print their options when started without any.
 | `ir-camera-driver.sh` | Installs the driver for the infrared camera from the `ir-camera` submodule |
 | `ir-face.sh` | Face login for the lock screen and the password window |
 | `gaze-ir.sh` | Lets [Gaze](https://github.com/GunduLabs/gaze) check the face instead, with the same infrared camera |
+| `login-screen.sh` | Face or fingerprint at the login screen after a boot, and an open GNOME keyring after it |
 
 Start with the fingerprint, then `ir-camera-driver.sh`, then `ir-face.sh setup`. `gaze-ir.sh` is
 optional and comes last.
