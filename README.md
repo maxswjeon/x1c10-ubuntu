@@ -25,6 +25,7 @@ most print their options when started without any.
 |---|---|
 | `luks-optimize.sh` | Changes LUKS sectors from 512 to 4096 bytes on the running system, after a rehearsal on a disk image. Also turns on TRIM and the SSD speed settings. **Rewrites the whole disk: back up first.** |
 | `tpm-unlock.sh` | Unlocks the disk at boot with the TPM, with or without a PIN |
+| `disk-prompt.sh` | One question at boot that takes the TPM PIN or the disk passphrase. systemd's own takes only the PIN |
 | `zswap.sh` | Compressed swap cache in RAM in front of a 16 GB swap file |
 | `zram.sh` | The alternative: compressed swap in RAM only. `zswap.sh undo` uses it |
 

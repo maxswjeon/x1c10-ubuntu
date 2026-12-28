@@ -6,8 +6,9 @@
 #   bash tpm-unlock.sh auto     no typing at boot (weaker if the laptop is stolen)
 #   bash tpm-unlock.sh remove   go back to the passphrase only
 #
-# Your passphrase keeps working in every mode. If a firmware or Secure Boot
-# update makes the TPM refuse, enter the passphrase and run this script again.
+# Your passphrase stays valid in every mode, but with a PIN systemd's question takes only
+# the PIN. Run disk-prompt.sh install afterwards to type either one. If a firmware or Secure
+# Boot update makes the TPM refuse, enter the passphrase and run this script again.
 set -euo pipefail
 
 # The LUKS partition under the root file system, found through its layers.
@@ -69,4 +70,5 @@ tab=$(sudo lsinitrd -f etc/crypttab "$image")
 grep -q 'tpm2-device=auto' <<<"$tab"
 trap - ERR
 
-echo "Done. Boot image checked. Reboot to try it; your passphrase still works."
+echo "Done. Boot image checked. Reboot to try it."
+[ "$pin" = no ] || echo "To type the PIN or the passphrase at the same question: bash disk-prompt.sh install"

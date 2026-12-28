@@ -1,0 +1,45 @@
+#!/bin/sh
+# Runs in the boot image just before systemd-cryptsetup unlocks the disk ($1 = name in
+# /etc/crypttab). Asks once and accepts the TPM PIN or the disk passphrase. systemd itself
+# asks for the PIN again and again and never takes the passphrase.
+#
+# If anything here goes wrong, it just ends, and systemd-cryptsetup asks as usual.
+# Made by disk-prompt.sh.
+CRYPTSETUP=/usr/bin/systemd-cryptsetup
+
+[ -e /etc/initrd-release ] || exit 0        # only while booting
+
+device=
+while read -r name source _ options _; do
+    [ "$name" = "$1" ] || continue
+    case "$source" in
+        UUID=*) device=/dev/disk/by-uuid/${source#UUID=} ;;
+        /dev/*) device=$source ;;
+    esac
+    break
+done </etc/crypttab
+case ",$options," in *,tpm2-device=*) ;; *) exit 0 ;; esac
+[ -b "$device" ] || exit 0
+[ ! -e "/dev/mapper/$1" ] || exit 0
+
+# The same options without the TPM, for the passphrase.
+plain=
+IFS=,
+for o in $options; do
+    case "$o" in tpm2-*) ;; *) plain="${plain:+$plain,}$o" ;; esac
+done
+unset IFS
+
+question="Disk PIN or passphrase:"
+for try in 1 2 3 4 5; do
+    secret=$(systemd-ask-password --no-tty --timeout=0 --icon=drive-harddisk --id="disk-prompt:$1" "$question") || exit 0
+    if [ -n "$secret" ]; then
+        PIN="$secret" "$CRYPTSETUP" attach "$1" "$device" none "$options,headless=1,tries=1" && exit 0
+        printf %s "$secret" | "$CRYPTSETUP" attach "$1" "$device" /dev/stdin "${plain:-luks},headless=1,tries=1" && {
+            echo "Unlocked with the passphrase."
+            exit 0
+        }
+    fi
+    question="Not accepted. Disk PIN or passphrase:"
+done
+exit 0
