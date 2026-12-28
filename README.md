@@ -11,7 +11,7 @@ encryption, 5G modem, fingerprint and face login, sensors, and a few desktop fix
 
 ## Get it
 ```bash
-git clone --recurse-submodules <this repository>
+git clone --recurse-submodules https://github.com/maxswjeon/x1c10-ubuntu
 ```
 In a clone without the submodule: `git submodule update --init`.
 
